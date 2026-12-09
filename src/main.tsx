@@ -17,6 +17,10 @@ const root = createRoot(document.getElementById('root')!);
 root.render(<div className="loading">Opening the classroom…</div>);
 fontsReady().then(() => root.render(<App />));
 
+// Ask the browser to keep saved progress (stars, unlocked pens, names, settings)
+// instead of clearing it when space runs low or the site isn't visited for a while.
+navigator.storage?.persist?.().catch(() => {});
+
 // installable + offline once deployed (not in dev, where it would cache stale modules)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

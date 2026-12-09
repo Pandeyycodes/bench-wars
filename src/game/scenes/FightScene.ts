@@ -634,7 +634,17 @@ export class FightScene extends Phaser.Scene {
     if (!a || ptr.id !== a.pointerId) return;
     const dx = ptr.x - a.start.x, dy = ptr.y - a.start.y;
     const d = Math.hypot(dx, dy);
-    const full = Math.min(this.scale.width, this.scale.height) * 0.34;
+    const W = this.scale.width, H = this.scale.height;
+    let full = Math.min(W, H) * 0.34;
+    if (d > 2) {
+      // near a screen edge or corner there may not be room to pull back the full
+      // distance: shrink "full power" to the room left in the pull direction
+      const ux = dx / d, uy = dy / d;
+      const rx = ux > 0.001 ? (W - a.start.x) / ux : ux < -0.001 ? a.start.x / -ux : Infinity;
+      const ry = uy > 0.001 ? (H - a.start.y) / uy : uy < -0.001 ? a.start.y / -uy : Infinity;
+      const room = Math.min(rx, ry) - Math.min(W, H) * 0.02;
+      full = Math.max(Math.min(W, H) * 0.1, Math.min(full, room));
+    }
     a.power = Math.min(this.powerCap(a.who), d / full);
     if (d > 2) a.dir = { x: -dx / d, y: -dy / d };
     bus.emit('power', a.power);
